@@ -9,9 +9,6 @@ const path = require('path');
 // Load .env from project root (for local dev and any env file)
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 
-const appJson = require('./app.json');
-const expoConfig = appJson.expo || {};
-
 // Env keys we inject into extra (from .env or EAS secrets)
 // Note: GOOGLE_SHEETS_API_KEY / GOOGLE_SHEET_ID / ADMIN_EMAILS are no longer
 // bundled into the app — they are only read from .env by the local
@@ -35,15 +32,12 @@ ENV_KEYS.forEach((key) => {
   }
 });
 
-// Merge: base extra (e.g. eas.projectId) + env-loaded values (override)
-const extra = {
-  ...(expoConfig.extra || {}),
-  ...extraFromEnv,
-};
-
-module.exports = {
-  expo: {
-    ...expoConfig,
-    extra,
+// Expo passes in the config from app.json; merge the env values into its
+// extra (e.g. eas.projectId stays, env values override).
+module.exports = ({ config }) => ({
+  ...config,
+  extra: {
+    ...(config.extra || {}),
+    ...extraFromEnv,
   },
-};
+});
