@@ -7,7 +7,7 @@
 const path = require('path');
 
 // Load .env from project root (for local dev and any env file)
-require('dotenv').config({ path: path.resolve(__dirname, '.env') });
+require('dotenv').config({ path: path.resolve(__dirname, '.env'), quiet: true });
 
 // Env keys we inject into extra (from .env or EAS secrets)
 // Note: GOOGLE_SHEETS_API_KEY / GOOGLE_SHEET_ID / ADMIN_EMAILS are no longer

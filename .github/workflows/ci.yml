@@ -35,8 +35,10 @@ jobs:
       - name: Tests
         run: npm test
 
+      # The SDK version check calls Expo's API and fails intermittently,
+      # so give it one retry before failing the build.
       - name: Expo doctor
-        run: npx expo-doctor
+        run: npx expo-doctor || (sleep 15 && npx expo-doctor)
 
   secrets:
     name: Secret scan
