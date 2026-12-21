@@ -1,0 +1,36 @@
+# Free-tier Supabase projects pause after 7 days without activity.
+# This pings the project every 3 days so the app's backend stays up
+# even when traffic is low.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '0 12 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Auth health check
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 \
+            "$SUPABASE_URL/auth/v1/health" \
+            -H "apikey: $SUPABASE_ANON_KEY" > /dev/null
+          echo "auth ok"
+
+      # The health endpoint doesn't touch Postgres; a tiny read does,
+      # which is what counts as activity for the pause check.
+      - name: Database read
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 \
+            "$SUPABASE_URL/rest/v1/quotes?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" > /dev/null
+          echo "db ok"
